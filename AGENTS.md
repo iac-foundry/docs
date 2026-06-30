@@ -76,6 +76,24 @@ If a consumer repo is doing work that the collection role should be doing, that 
 signal the collection role is incomplete. The fix is to implement the role, not to
 expand the consumer.
 
+### Server deploy repos: `terraform/` + `ansible/` convention
+
+Consumer deploy repos for a server (e.g. `terraform-sec01-deploy`) follow a two-subdirectory
+layout that keeps infrastructure-as-code and configuration management alongside each other
+without mixing them:
+
+```
+<repo-root>/
+  terraform/         ← Terraform root config (.tf, .auto.tfvars). Entry: terraform -chdir=terraform/
+  ansible/
+    site.yml         ← Primary Ansible playbook. Entry: ansible-playbook ansible/site.yml
+    requirements.yml ← Pinned collection SHAs scoped to this server
+```
+
+This is the **standard** for all Vernify server repos and any future consumer following the
+blueprints pattern. Ansible is the primary day-2/3 management mechanism; `site.yml` is the
+single entry point for both initial convergence and ongoing operations.
+
 ### Reference consumers live in `iac-foundry/reference-consumers/`
 
 Each collection that has a deployable role ships a reference consumer under
