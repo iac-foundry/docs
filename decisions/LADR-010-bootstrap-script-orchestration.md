@@ -1,11 +1,20 @@
 # LADR-010: Bootstrap Script as Single Orchestration Entry Point
 
-**Status:** Accepted
+**Status:** Accepted — Amended 3 July 2026
 **Date:** 28 June 2026
 **Owner:** Platform Engineering
 **Supersedes:** N/A
 **Superseded By:** N/A (upgrade path to Terraform/Ansible orchestration in Phase 6)
 **Related:** [../design/BLUEPRINTS_PHASE_3_5_ARCHITECTURE.md](../design/BLUEPRINTS_PHASE_3_5_ARCHITECTURE.md)
+
+> **Amendment (3 July 2026):** Ansible playbooks are no longer co-located with the
+> bootstrap script. Each server's orchestration playbook (`site.yml`) now lives in
+> the corresponding Terraform deploy repo alongside the Terraform config:
+> `terraform-{sec01,build01,agent01}-deploy/ansible/site.yml`. The bootstrap script
+> is now a thin orchestrator that calls `ansible-galaxy collection install` from
+> each repo's `requirements.yml` and then invokes the repo's `site.yml`. This
+> enables day-2 operations to run from the same `site.yml` without the bootstrap
+> container. See §6 (Implementation Notes) for updated paths.
 
 ---
 
@@ -114,6 +123,18 @@
 ## 6. Implementation Notes
 
 - **Script location:** `github.com/vernify/bootstrap-container/scripts/bootstrap-phase-3-5.sh`
+- **Playbook locations (amended):** Each server's `site.yml` lives alongside its
+  Terraform config, not in the bootstrap container:
+  ```
+  terraform-sec01-deploy/ansible/site.yml   + requirements.yml
+  terraform-build01-deploy/ansible/site.yml + requirements.yml
+  terraform-agent01-deploy/ansible/site.yml + requirements.yml
+  ```
+  The script invokes them as:
+  ```bash
+  ansible-galaxy collection install -r "${repo}/ansible/requirements.yml" --force
+  ansible-playbook "${repo}/ansible/site.yml" -e "..."
+  ```
 - **Phases:** Each phase is a function: `phase_3()`, `phase_4()`, `phase_5()`.
 - **Main flow:**
   ```bash

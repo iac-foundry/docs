@@ -156,13 +156,21 @@ When a new role is implemented, its reference consumer should be created alongsi
 
 ---
 
-### "I need to understand the secret retrieval contract"
+### "I need to understand the secret retrieval and write contract"
 
 **Read in this order:**
 
 1. **LADR-003** — [decisions/LADR-003-secret-retrieval-community-hashi-vault.md](decisions/LADR-003-secret-retrieval-community-hashi-vault.md)
    - The decision & rationale
    - Why collections ship no secret-retrieval code
+
+2. **LADR-011 (amends LADR-003 for writes)** — [decisions/LADR-011-vault-kv-writes-use-uri-not-hashi-vault.md](decisions/LADR-011-vault-kv-writes-use-uri-not-hashi-vault.md)
+   - **Vault KV writes** use `ansible.builtin.uri`, NOT `community.hashi_vault.vault_write`
+   - `community.hashi_vault.vault_write` crashes with unhandled exceptions on values
+     that carry `AnsibleUnsafeText` wrappers (produced by `slurp | b64decode | set_fact`)
+   - `ansible.builtin.uri` needs no extra Python library, is directly debuggable with
+     `curl`, and avoids the wrapper serialization issue
+   - Reads (`vault kv get` CLI) and authentication (AppRole CLI) are unaffected by this
 
 2. **Secret consumption standard** — [standards/BLUEPRINTS_SECRET_CONSUMPTION.md](standards/BLUEPRINTS_SECRET_CONSUMPTION.md)
    - The rule: platform layer resolves secrets, passes as ordinary variables
