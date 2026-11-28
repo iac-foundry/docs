@@ -173,5 +173,5 @@
 ## 7. References
 
 - [../design/BLUEPRINTS_PHASE_3_5_ARCHITECTURE.md](../design/BLUEPRINTS_PHASE_3_5_ARCHITECTURE.md) — Section 4.5: Bootstrap Script Model
-- [PHASE_3_5_OPERATOR_RUNBOOK.md](../PHASE_3_5_OPERATOR_RUNBOOK.md) — Operator-facing deployment procedures
+- `vernify/roadmap/PHASE_3_5_OPERATOR_RUNBOOK.md` — Operator-facing deployment procedures (local repository)
 - `bootstrap-container` repository: https://github.com/vernify/bootstrap-container
