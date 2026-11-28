@@ -68,3 +68,22 @@ Consumer root configs (in the org repos) hold the concrete values, the `cloud {}
 block, the `provider` configuration, and resolve secrets at their layer. They reference
 modules by pinned tag. This keeps the module reusable and the org specifics downstream —
 the same one-way `framework → consumer` rule the rest of the framework follows.
+
+### Consumer deploy repo layout
+
+When a consumer repo manages a single server (e.g. `terraform-sec01-deploy`), the Terraform
+config lives in a `terraform/` subdirectory alongside the Ansible orchestration in `ansible/`:
+
+```
+<consumer-repo>/
+  terraform/         ← This module is consumed here. Run: terraform -chdir=terraform/
+  ansible/
+    site.yml         ← Ansible day-2 entry point for this server
+    requirements.yml ← Pinned collection SHAs
+```
+
+Separating the two concerns at the directory level (rather than mixing `.tf` files with
+`.yml` playbooks at the root) makes each subdirectory independently executable and keeps
+the repo root clean. Ansible is the primary mechanism for ongoing server management;
+`site.yml` is the single entry point for both initial convergence and all subsequent
+day-2/3 operations.

@@ -76,6 +76,24 @@ If a consumer repo is doing work that the collection role should be doing, that 
 signal the collection role is incomplete. The fix is to implement the role, not to
 expand the consumer.
 
+### Server deploy repos: `terraform/` + `ansible/` convention
+
+Consumer deploy repos for a server (e.g. `terraform-sec01-deploy`) follow a two-subdirectory
+layout that keeps infrastructure-as-code and configuration management alongside each other
+without mixing them:
+
+```
+<repo-root>/
+  terraform/         ← Terraform root config (.tf, .auto.tfvars). Entry: terraform -chdir=terraform/
+  ansible/
+    site.yml         ← Primary Ansible playbook. Entry: ansible-playbook ansible/site.yml
+    requirements.yml ← Pinned collection SHAs scoped to this server
+```
+
+This is the **standard** for all Vernify server repos and any future consumer following the
+blueprints pattern. Ansible is the primary day-2/3 management mechanism; `site.yml` is the
+single entry point for both initial convergence and ongoing operations.
+
 ### Reference consumers live in `iac-foundry/reference-consumers/`
 
 Each collection that has a deployable role ships a reference consumer under
@@ -138,13 +156,21 @@ When a new role is implemented, its reference consumer should be created alongsi
 
 ---
 
-### "I need to understand the secret retrieval contract"
+### "I need to understand the secret retrieval and write contract"
 
 **Read in this order:**
 
 1. **LADR-003** — [decisions/LADR-003-secret-retrieval-community-hashi-vault.md](decisions/LADR-003-secret-retrieval-community-hashi-vault.md)
    - The decision & rationale
    - Why collections ship no secret-retrieval code
+
+2. **LADR-011 (amends LADR-003 for writes)** — [decisions/LADR-011-vault-kv-writes-use-uri-not-hashi-vault.md](decisions/LADR-011-vault-kv-writes-use-uri-not-hashi-vault.md)
+   - **Vault KV writes** use `ansible.builtin.uri`, NOT `community.hashi_vault.vault_write`
+   - `community.hashi_vault.vault_write` crashes with unhandled exceptions on values
+     that carry `AnsibleUnsafeText` wrappers (produced by `slurp | b64decode | set_fact`)
+   - `ansible.builtin.uri` needs no extra Python library, is directly debuggable with
+     `curl`, and avoids the wrapper serialization issue
+   - Reads (`vault kv get` CLI) and authentication (AppRole CLI) are unaffected by this
 
 2. **Secret consumption standard** — [standards/BLUEPRINTS_SECRET_CONSUMPTION.md](standards/BLUEPRINTS_SECRET_CONSUMPTION.md)
    - The rule: platform layer resolves secrets, passes as ordinary variables
