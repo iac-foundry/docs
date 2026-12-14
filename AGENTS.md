@@ -53,6 +53,26 @@ AGENTS.md is a living document. Agents are responsible for keeping it current:
 Decisions made during development that are non-obvious and must not be re-derived.
 When a decision here is superseded, update the entry — don't leave stale rules.
 
+### The standard stack and the adoption model
+
+[LADR-012](decisions/LADR-012-standard-platform-stack.md) sets the stack that ICS deploys for every
+customer. [LADR-013](decisions/LADR-013-foundry-adoption-model.md) sets how code enters the foundry:
+
+- A role or module moves into the foundry when a second customer needs it. Until then it lives in the
+  customer's repo.
+- Use a maintained community collection where one fits.
+- One collection per service domain. New domains get no separate integration collection.
+- Every repo is Apache-2.0. Customers mirror released repos into their own code host and pin tags.
+- Code written for one customer moves here at its next change. That customer keeps an Apache-2.0 right to it.
+
+The work list is [roadmap/BLUEPRINTS_STANDARD_STACK.md](roadmap/BLUEPRINTS_STANDARD_STACK.md).
+
+### Requirements name their source
+
+A requirement (MUST, "required", "blocked on") names where it comes from: a finding, a contract term,
+a law or standard the customer must meet, or a named person. Industry practice with no such source is
+a recommendation, and the text says so.
+
 ### Namespace: `blueprints.*` plural is canonical
 
 The correct namespace is **`blueprints`** (plural). The old singular `blueprint.*`
@@ -284,6 +304,7 @@ Copy these patterns when building your own platforms or collections.
 
 ### `/roadmap/` — Transition & deprecation
 
+- **BLUEPRINTS_STANDARD_STACK.md** — the work that makes the LADR-012 standard stack deployable from `blueprints.*` releases
 - **BLUEPRINTS_LEGACY_RETIREMENT.md** — how old `blueprint.*` (singular) is being retired in favor of `blueprints.*` (plural)
 
 ### `/legacy/` — Superseded documents
