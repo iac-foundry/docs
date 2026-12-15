@@ -37,6 +37,10 @@ without edits.
 - [LADR-002](decisions/LADR-002-integrations-separated-from-core.md) — integrations split from core.
 - [LADR-003](decisions/LADR-003-secret-retrieval-community-hashi-vault.md) — secret retrieval via
   `community.hashi_vault` at the platform layer.
+- [LADR-012](decisions/LADR-012-standard-platform-stack.md) — the standard platform stack that ICS
+  deploys for every customer, with an exit and a trigger for each layer.
+- [LADR-013](decisions/LADR-013-foundry-adoption-model.md) — the adoption model: rule of two,
+  community first, Apache-2.0, customers mirror and pin.
 
 ## Vernify Phase 3-5 (Vault + step-ca + Jenkins bootstrap)
 
@@ -80,5 +84,7 @@ See [examples/README.md](examples/README.md) for how to use and adapt these.
 
 ## Roadmap & legacy
 
+- [roadmap/BLUEPRINTS_STANDARD_STACK.md](roadmap/BLUEPRINTS_STANDARD_STACK.md) — the work that
+  makes the LADR-012 stack deployable from `blueprints.*` releases.
 - [roadmap/BLUEPRINTS_LEGACY_RETIREMENT.md](roadmap/BLUEPRINTS_LEGACY_RETIREMENT.md)
 - [legacy/](legacy/) — superseded documents, preserved for history.
